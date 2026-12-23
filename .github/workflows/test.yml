@@ -45,6 +45,21 @@ jobs:
           set -xeo pipefail
           python -m sounddevice | grep "[82] out"
         name: Check that there is some output device
+      - run: pip install numpy
+        if: runner.os == 'Windows'
+      - name: Check that the default input records what the default output plays
+        if: runner.os == 'Windows'
+        shell: python
+        run: |
+          import numpy as np
+          import sounddevice as sd
+
+          rate = 48000
+          tone = 0.5 * np.sin(2 * np.pi * 1000 * np.arange(2 * rate) / rate)
+          sound = sd.playrec(tone, rate, channels=1, blocking=True)[rate:]
+          level = np.sqrt(np.mean(sound**2))
+          print(f"{sd.query_devices(kind='input')['name']}: level {level:.3f}")
+          assert level > 0.01, "The input recorded silence"
       - run: sleep 10
       - run: |
           set -xeo pipefail
