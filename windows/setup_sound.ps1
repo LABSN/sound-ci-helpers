@@ -37,6 +37,8 @@ function main () {
     Push-Location $PSScriptRoot
     DownloadVirtualSoundcard
     Expand-Archive -LiteralPath vbcable.zip -DestinationPath vbcable -Force
+    # Without this option, WASAPI loopback recordings of the win10 driver are silent
+    reg add HKLM\SOFTWARE\VB-Audio\Cable /v VBAudioCableWDM_LoopBack /t REG_DWORD /d 1 /f | Out-Host
     # The win10 driver is attestation-signed, which Windows Server may refuse to load
     if (-not (InstallDriver vbcable\vbMmeCable64_win10.inf)) {
         Write-Host "win10 driver failed, falling back to win7 driver"
