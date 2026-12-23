@@ -46,9 +46,9 @@ jobs:
           python -m sounddevice | grep "[82] out"
         name: Check that there is some output device
       - run: pip install numpy
-        if: runner.os == 'Windows'
+        if: runner.os != 'macOS'
       - name: Check that the default input records what the default output plays
-        if: runner.os == 'Windows'
+        if: runner.os != 'macOS'
         shell: python
         run: |
           import numpy as np
