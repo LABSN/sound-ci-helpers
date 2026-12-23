@@ -54,6 +54,8 @@ function main () {
             Write-Warning "Could not restart ${svc}: $_"
         }
     }
+    # GitHub's Windows Server images deny the microphone, and so all inputs, to the user
+    reg add HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone /v Value /t REG_SZ /d Allow /f | Out-Host
     Pop-location
 }
 
