@@ -45,7 +45,7 @@ function main () {
         .\devcon.exe remove VBAudioVACWDM | Out-Host
         certutil -addstore "TrustedPublisher" vbcable.cer
         if (-not (InstallDriver vbcable\vbMmeCable64_win7.inf)) {
-            Write-Warning "VB-CABLE device does not report OK status"
+            throw "VB-CABLE device does not report OK status"
         }
     }
     # Restart so the new endpoints show up without waiting for the audio service to notice them
