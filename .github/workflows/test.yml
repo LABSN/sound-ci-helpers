@@ -50,3 +50,25 @@ jobs:
           set -xeo pipefail
           python -m sounddevice | grep "[82] out"
         name: Check that there is some output device after sleep
+      # Not on ARM64, where soundcard crashes
+      - run: pip install soundcard numpy
+        if: runner.os == 'Windows' && runner.arch != 'ARM64'
+      - name: Check that a loopback recording of the output isn't silent
+        if: runner.os == 'Windows' && runner.arch != 'ARM64'
+        shell: python
+        run: |
+          import threading
+
+          import numpy as np
+          import soundcard as sc
+
+          rate = 48000
+          tone = 0.5 * np.sin(2 * np.pi * 1000 * np.arange(4 * rate) / rate)
+          speaker = sc.default_speaker()
+          loopback = sc.get_microphone(speaker.id, include_loopback=True)
+          threading.Thread(target=speaker.play, args=(tone, rate)).start()
+          with loopback.recorder(rate) as recorder:
+              sound = recorder.record(2 * rate)[:, 0]
+          level = np.sqrt(np.mean(sound**2))
+          print(f"{speaker.name}: level {level:.3f}")
+          assert level > 0.01, "The loopback recorded silence"
