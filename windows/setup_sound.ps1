@@ -5,6 +5,7 @@
 function DownloadVirtualSoundcard () {
     $webclient = New-Object System.Net.WebClient
     $url = "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip"
+    $sha256 = "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90"
     $filepath = $pwd.Path + "\vbcable.zip"
     Write-Host "Downloading" $url
     $retry_attempts = 2
@@ -22,6 +23,10 @@ function DownloadVirtualSoundcard () {
     } else {
         # Retry once to get the error message if any at the last try
         $webclient.DownloadFile($url, $filepath)
+    }
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $filepath).Hash
+    if ($hash -ne $sha256) {
+        throw "The SHA-256 of $url is $hash, not $sha256"
     }
 }
 
